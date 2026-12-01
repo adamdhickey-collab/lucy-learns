@@ -253,18 +253,6 @@ export function practiceByDay() {
   return out;
 }
 
-export function currentStreak() {
-  let streak = 0;
-  for (let i = 0; i < 60; i++) {
-    const day = daysAgo(i);
-    const next = new Date(day.getTime() + 24 * 60 * 60 * 1000);
-    const count = sessionsBetween(day, next).length;
-    if (count) streak++;
-    else if (i > 0) break; // today not practiced yet is fine
-  }
-  return streak;
-}
-
 /**
  * One sentence worth reading, chosen over decorative charts.
  *
@@ -326,7 +314,7 @@ export function headlineInsight() {
   return say('Keep going. Short sessions beat long ones.');
 }
 
-/** What Today suggests practicing next. */
+/** What the program suggests practicing next. */
 export function suggestedActivity() {
   const state = getState();
   // Only what can be opened: suggesting a parked activity would send the

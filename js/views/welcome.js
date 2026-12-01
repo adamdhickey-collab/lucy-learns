@@ -379,7 +379,7 @@ function finish(withDemo) {
   completeOnboarding();
   step = 0;
   draft = { person: '', dog: '', avatar: 'handler' };
-  location.hash = '#/today';
+  location.hash = '#/activities';
 }
 
 function mount(root) {

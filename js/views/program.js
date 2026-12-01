@@ -102,7 +102,7 @@ function mount(root, params, options = {}) {
   if (back) {
     back.addEventListener('click', () => {
       if (window.history.length > 1) window.history.back();
-      else location.hash = '#/today';
+      else location.hash = '#/activities';
     });
   }
   focusHeading(root, params, options);

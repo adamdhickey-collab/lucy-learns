@@ -1053,95 +1053,11 @@ a.visually-hidden:focus {
   background: var(--reward);
 }
 
-/* =========================================================================
-   Today
-   ========================================================================= */
-
-.today-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  padding: calc(var(--s-5) + env(safe-area-inset-top)) 0 var(--s-4);
-}
-
-/* Bigger than every other screen's h1, which is the point: this is the line
-   that says the app knows who opened it. The extra size is what makes the name
-   read as a welcome rather than a page title.
-
-   It steps down as the name gets longer, because the size that makes
-   "Fabiola" feel like a greeting makes "Bartholomew" wrap into the avatar.
-   today.js measures the first name and sets data-name-length; three sizes is
-   enough to cover everything from "Al" to a name that has no business being
-   in a heading. Wrapping is still allowed as the last resort — a balanced
-   two-line greeting beats a clipped one. */
-.today-head h1 {
-  font-size: var(--step-4);
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-.today-head h1[data-name-length='long'] {
-  font-size: var(--step-3);
-}
-
-.today-head h1[data-name-length='very-long'] {
-  font-size: var(--step-2);
-}
-
-.today-head > div:first-child {
-  min-width: 0;
-}
-
-.today-head p {
-  color: var(--text-secondary);
-  font-size: var(--step--1);
-  margin-top: 2px;
-}
-
-.hero {
-  position: relative;
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-lift);
-}
-
-.hero img {
-  width: 100%;
-  /* Today has to fit a greeting, the program row, and a whole activity card
-     with its button above the tab bar on a 812pt phone. The illustration is
-     the one element here that can give up height without losing information,
-     so it is the one that does. Cropped rather than scaled, and the focal
-     point stays where it was. */
-  aspect-ratio: 16 / 7;
-  object-fit: cover;
-  object-position: center 42%;
-  background: var(--surface-sunken);
-}
-
-.hero-body {
-  padding: var(--s-4) var(--s-4) var(--s-5);
-}
-
-.hero-body .eyebrow {
-  font-size: var(--step--1);
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  /* Was --primary-dark. Violet is reserved for what you can tap and for
-     "you are here"; an eyebrow is metadata, and painting it violet put it
-     in competition with the button below it. The activity's mark keeps a
-     voice of its own in denim, below. */
-  color: var(--text-secondary);
-}
 
 /* The activity's mark — the one informational token that is neither action
    nor state — speaks denim: the second accent, from her tag, doing the job
    it was sampled for. Scoped to the hero and the library card; the program
    strip's route marks carry state and keep their own colors. */
-.hero-body .eyebrow-mark,
 .activity-card-mark .eyebrow-mark {
   color: var(--secondary);
 }
@@ -1175,19 +1091,6 @@ a.visually-hidden:focus {
   stroke-linejoin: round;
 }
 
-.hero-body h2 {
-  font-size: var(--step-2);
-  margin: var(--s-2) 0 var(--s-1);
-}
-
-.hero-body > p {
-  color: var(--text-secondary);
-  margin-bottom: var(--s-4);
-}
-
-.hero .meta {
-  margin-bottom: var(--s-4);
-}
 
 /* The one thing worth reading each week. Deliberately not another rounded
    card: the box is gone and the type carries it, which is also the single
@@ -1231,65 +1134,6 @@ a.visually-hidden:focus {
   stroke: var(--caution-text);
 }
 
-/* The week, in one card: the reading on top, the evidence for it underneath.
-   These were two stacked blocks saying the same thing in two registers. */
-.week-card {
-  padding: var(--s-4);
-}
-
-.week-card .insight {
-  padding: 0;
-  background: none;
-  border: 0;
-}
-
-.week-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
-  margin-top: var(--s-4);
-  padding-top: var(--s-3);
-  border-top: 1px solid var(--border);
-  color: var(--text-secondary);
-  font-size: var(--step--1);
-}
-
-.week-dots {
-  display: flex;
-  /* Room for the today halo below: 2px of card plus a 1.5px ring on each side
-     of one dot is 7px between it and its neighbours, and 5px had them touch. */
-  gap: 8px;
-}
-
-.week-dots i {
-  width: 10px;
-  height: 26px;
-  border-radius: var(--r-pill);
-  background: var(--surface-sunken);
-  display: block;
-}
-
-/* Spruce, for the same reason the practice-frequency bars are: a filled dot is
-   a day already practiced. It also makes the today ring legible for the first
-   time — it was a violet-700 hairline drawn inset on a violet-600 fill, which
-   is to say invisible on precisely the day it exists to mark. Banked is green,
-   here is violet, and now the two are on different dots. */
-.week-dots i.on {
-  background: var(--success);
-}
-
-/* A halo rather than an inset ring: a gap of card, then violet, so the ring is
-   always drawn against white (7.75:1) whatever the dot under it is filled
-   with. Inset on the fill it was 1.8:1 on spruce and worse on the violet it
-   replaced — check-contrast holds this pairing now, which is how that came to
-   light. Violet here is still the "you are here" claim; it just stopped
-   sharing a surface with the "already done" one. */
-.week-dots i.today {
-  box-shadow:
-    0 0 0 2px var(--surface),
-    0 0 0 3.5px var(--primary);
-}
 
 /* =========================================================================
    Activities
@@ -2262,18 +2106,6 @@ details.disclosure .disclosure-body {
   height: 56px;
 }
 
-/* Today's avatar is a button wrapped round a portrait, and nothing else:
-   no fill, no border, no padding. Anything it painted would show as a ring
-   behind the circle the portrait already draws. */
-.person-switch {
-  flex: none;
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  line-height: 0;
-  cursor: pointer;
-}
 
 /* --- the handler's portrait -------------------------------------------------
    The one place the app plays. Everything after setup is counting repetitions
@@ -4241,10 +4073,6 @@ details.disclosure .disclosure-body {
   stroke-linejoin: round;
 }
 
-.insight--start p {
-  font-size: var(--step-1);
-  color: var(--text-secondary);
-}
 
 /* --- trainer escalation + partner slot ------------------------------------- */
 
@@ -4735,40 +4563,6 @@ details.disclosure .disclosure-body {
   stroke-linejoin: round;
 }
 
-/* "Activity N of M", the first line inside the strip. It replaces a separate
-   36px link that used to sit between the hero metadata and "Start session" —
-   a secondary target in the thumb zone directly above the primary button, and
-   a second route to a destination the strip already reached. */
-/* The accelerator, folded into the hero. A quiet second option under the
-   primary button rather than a card of its own further down the page. */
-.hero-skip {
-  display: block;
-  width: 100%;
-  min-height: var(--tap);
-  margin-top: var(--s-2);
-  padding: var(--s-2);
-  border: 0;
-  background: none;
-  color: var(--primary);
-  font-family: var(--font);
-  font-size: var(--step--1);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .hero-skip:hover {
-    color: var(--primary-dark);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-
-.hero-skip:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: var(--r-sm);
-}
 
 .program-strip-where {
   display: flex;
@@ -4907,15 +4701,6 @@ details.disclosure .disclosure-body {
   transition: border-color 140ms ease;
 }
 
-/* The strip is the first thing on Today, so it does not need the full section
-   gap above it pushing it down the screen. The bottom margin is not optional:
-   `.section` spaces with margin-top only, and `.hero` has none of its own, so
-   before this the two cards sat flush at a measured 0px apart with the caret
-   nowhere to go. */
-.section--tight {
-  margin-top: var(--s-3);
-  margin-bottom: var(--s-5);
-}
 
 /* Hover: lift it, do not tint it.
    ------------------------------------------------------------------------

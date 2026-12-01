@@ -2,7 +2,6 @@ import { isStorageOk, isOnboarded, onStorageChange } from './store.js';
 import { APP_VERSION, updatedLabel } from './version.js';
 import { studyMode, applyStudyMode, STUDY_SPLASH_HOLD_MS } from './study.js';
 import { ICONS, announceScreen, esc, markNavigated, withTransition } from './ui.js';
-import today from './views/today.js';
 import activities from './views/activities.js';
 import detail from './views/detail.js';
 import progressView from './views/progress.js';
@@ -47,8 +46,9 @@ if (STUDY) {
 
 const routes = [
   { pattern: /^#\/welcome$/, view: welcome },
-  { pattern: /^#?\/?(today)?$/, view: today },
-  { pattern: /^#\/activities$/, view: activities },
+  // The app opens on the library. `#/today` was the old first tab, and it is
+  // still what an installed copy's home screen icon and old links ask for.
+  { pattern: /^#?\/?(today|activities)?$/, view: activities },
   { pattern: /^#\/program\/([^/]+)$/, view: program, keys: ['id'] },
   { pattern: /^#\/activity\/([^/]+)$/, view: detail, keys: ['slug'] },
   { pattern: /^#\/play\/([^/]+)$/, view: player, keys: ['slug'] },
@@ -69,7 +69,6 @@ const routes = [
 //
 // A plain constant again, now that nothing in it varies.
 const TABS = [
-  { id: 'today', href: '#/today', label: 'Today', icon: ICONS.today },
   { id: 'activities', href: '#/activities', label: 'Activities', icon: ICONS.activities },
   { id: 'progress', href: '#/progress', label: 'Progress', icon: ICONS.progress },
   { id: 'profile', href: '#/profile', label: 'Profile', icon: ICONS.profile },
@@ -89,7 +88,7 @@ function match(hash) {
       return { view: route.view, params };
     }
   }
-  return { view: today, params: {} };
+  return { view: activities, params: {} };
 }
 
 function renderTabs(activeId) {
@@ -147,8 +146,8 @@ function renderRoute(options = {}) {
               </div>
             </details>
             <div class="btn-row" style="margin-top: var(--s-4)">
-              <button class="btn btn--quiet" type="button" onclick="location.hash='#/today';location.reload()">
-                Go to Today
+              <button class="btn btn--quiet" type="button" onclick="location.hash='#/activities';location.reload()">
+                Go to Activities
               </button>
               <button class="btn" type="button" onclick="location.reload()">Reload</button>
             </div>
@@ -160,7 +159,7 @@ function renderRoute(options = {}) {
 }
 
 function doRender({ keepScroll = false } = {}) {
-  const hash = location.hash || '#/today';
+  const hash = location.hash || '#/activities';
   const { view, params } = match(hash);
 
   // Leaving the player mid-session throws the draft away on purpose.
@@ -206,7 +205,7 @@ function doRender({ keepScroll = false } = {}) {
 }
 
 function route({ keepScroll = false } = {}) {
-  const hash = location.hash || '#/today';
+  const hash = location.hash || '#/activities';
 
   // Nothing is reachable before the welcome. Resetting from settings clears the
   // flag, which drops straight back here.
@@ -440,7 +439,7 @@ if (installHint) {
     // one thing to do, and both paint above this: it would sit behind them,
     // unseen, and still count as shown. The tab bar is the tell — where there
     // is no tab bar there is no room for this.
-    if (!/^#\/(today|activities|progress|profile)/.test(location.hash || '#/today')) return;
+    if (!/^#\/(activities|progress|profile)/.test(location.hash || '#/activities')) return;
     // A phone, not a laptop. `pointer: coarse` is the closest thing to "this
     // is a touch device" that is not a user-agent string, and the pitch —
     // full screen, no address bar, an icon on the home screen — is a phone
@@ -489,10 +488,10 @@ if (installHint) {
   // it sat over the get-ready checklist and the rep tally for the whole
   // practice. Hidden on the way into a full-screen view and, because it was
   // never answered, allowed back on the next tab screen after the usual gap.
-  const ON_TAB_SCREEN = /^#\/(today|activities|progress|profile)/;
+  const ON_TAB_SCREEN = /^#\/(activities|progress|profile)/;
   window.addEventListener('hashchange', () => {
     if (installHint.hidden) return;
-    if (ON_TAB_SCREEN.test(location.hash || '#/today')) return;
+    if (ON_TAB_SCREEN.test(location.hash || '#/activities')) return;
     installHint.hidden = true;
     settled = false;
   });
