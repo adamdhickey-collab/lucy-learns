@@ -12,12 +12,10 @@
 import { ACTIVITIES, PROGRAMS, isAvailable, programById } from './content.js';
 import {
   MASTERY,
-  MIN_REPS_TO_ADVANCE,
-  clearsOnEffort,
   masteryFor,
   currentLevel,
   sessionsAt,
-  repCount,
+  wentWell,
   suggestedActivity,
 } from './metrics.js';
 import { getState } from './store.js';
@@ -35,7 +33,7 @@ export const STAGE = {
  * A level counts as cleared two ways, because there are two honest kinds of
  * "done with that".
  *
- *   1. It earned "Almost there" or better — 75%+ success on real reps.
+ *   1. A round at it went well.
  *   2. It has been practiced and the household has since moved past it.
  *
  * The second clause needs the session check: setting the level picker to 5 is
@@ -43,23 +41,9 @@ export const STAGE = {
  */
 export function levelCleared(activity, levelNumber) {
   const sessions = sessionsAt(activity.id, levelNumber);
-  // The intro level clears on effort, on the same terms readyToAdvance uses
-  // for it, so the map and the level picker cannot disagree about the first
-  // session a household ever runs. See clearsOnEffort in metrics.js for why
-  // the first level is not asked to prove what the last one is.
-  if (clearsOnEffort(levelNumber)) {
-    if (sessions.some((s) => (s.successfulRepetitions || 0) >= 1)) return true;
-  } else if (
-    // The same floor readyToAdvance keeps. Without it a first session of one
-    // rep marked "went well" is a 100% level — "Almost there" on the ladder,
-    // cleared on the map, and Today rotating to the next activity — while the
-    // level picker, which asks for three reps, stays exactly where it was. A
-    // household's very first result was a milestone the app then took back.
-    repCount(sessions) >= MIN_REPS_TO_ADVANCE &&
-    masteryFor(activity.id, levelNumber).rank >= MASTERY.almost.rank
-  ) {
-    return true;
-  }
+  // The same rule the player moves the level on, so the map and the level the
+  // next round opens at cannot disagree.
+  if (sessions.some(wentWell)) return true;
   return levelNumber < currentLevel(activity).number && sessions.length > 0;
 }
 

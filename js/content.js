@@ -458,7 +458,7 @@ export const IMAGES = withThumb({
 });
 
 /**
- * The done screen's verdict, as a picture. One per key `recommendation()` in
+ * The done screen's verdict, as a picture. One per key `roundResult()` in
  * metrics.js can return: Lucy alone on a flat field whose colour is the
  * state, so the outcome reads from across the room before the title does.
  *

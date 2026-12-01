@@ -15,7 +15,6 @@ import {
   restoreIncident,
 } from '../store.js';
 import {
-  MIN_REPS_TO_ADVANCE,
   weekSummary,
   practiceByDay,
   headlineInsight,
@@ -321,9 +320,7 @@ function render() {
                 The badge is where the level stands: Learning under half the reps,
                 Improving under three quarters, Almost there from three quarters, and
                 Reliable at 90% across three sessions on three different days without
-                heavy help. A level counts as cleared at Almost there over at least
-                ${MIN_REPS_TO_ADVANCE} reps, or once you have moved past it. Level 1 of
-                each activity is the exception: one rep that goes well clears it.
+                heavy help. A level counts as cleared once a round at it went well.
               </p>
               <a class="btn btn--quiet btn--block" href="#/program/${prog.program.id}"
                 style="margin-top: var(--s-4)">

@@ -40,7 +40,6 @@ const SHELL = [
   './js/programui.js',
   // The player imports this at module load, so a miss here does not degrade
   // hands-free — it takes the whole player down in a hallway with no signal.
-  './js/voice.js',
   './js/views/program.js',
   './js/views/today.js',
   './js/views/activities.js',
@@ -51,7 +50,6 @@ const SHELL = [
   './js/views/moment.js',
   './js/views/welcome.js',
   './js/views/report.js',
-  './js/views/diagnostics.js',
   './js/person.js',
   './img/splash-mark.jpg',
   // The seven verdict strips on the done screen. Every session ends on one of

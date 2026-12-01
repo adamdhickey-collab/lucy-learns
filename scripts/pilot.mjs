@@ -401,7 +401,7 @@ async function cmdVerify() {
 
   // The done screen's verdict pictures live outside IMAGES (see VERDICT_ART in
   // content.js for why), so the loop above never sees them. Two checks of
-  // their own: every key `recommendation()` in metrics.js can return has a
+  // their own: every key `roundResult()` in metrics.js can return has a
   // picture, and every picture is on disk and precached. The first is a text
   // sweep of one file rather than a call, because the function's branches
   // depend on stored sessions and there is no way to make it return all seven.
