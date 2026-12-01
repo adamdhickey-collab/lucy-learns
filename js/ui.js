@@ -73,18 +73,9 @@ export const join = (parts) => raw(parts.map(renderValue).join(''));
  * placed by a view. Those were already Lucide's geometry and are left alone.
  */
 export const ICONS = {
-  // --- the four tabs -------------------------------------------------------
-  // These four are the only marks a household sees on every screen, so they
+  // --- the three tabs ------------------------------------------------------
+  // These three are the only marks a household sees on every screen, so they
   // have to stay apart from each other at a glance and at 24px.
-
-  // Today — `lightbulb`. The idea for today, not the date; a calendar page
-  // would promise a schedule the app does not keep.
-  today:
-    '<svg viewBox="0 0 24 24">' +
-    '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/>' +
-    '<path d="M9 18h6"/>' +
-    '<path d="M10 22h4"/>' +
-    '</svg>',
 
   // Activities — `clipboard-list`. A plain panel of lines read as a document;
   // the clip and the bulleted rows read as the list of things to work through.

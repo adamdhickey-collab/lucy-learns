@@ -33,6 +33,7 @@ const SHELL = [
   './js/content/door.js',
   './js/content/excited.js',
   './js/version.js',
+  './js/chime.js',
   './js/study.js',
   './js/config.js',
   './js/metrics.js',
@@ -41,7 +42,6 @@ const SHELL = [
   // The player imports this at module load, so a miss here does not degrade
   // hands-free — it takes the whole player down in a hallway with no signal.
   './js/views/program.js',
-  './js/views/today.js',
   './js/views/activities.js',
   './js/views/detail.js',
   './js/views/player.js',

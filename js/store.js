@@ -59,7 +59,10 @@ const emptyState = () => ({
   sessions: [],
   incidents: [],
   levelOverrides: {}, // activityId -> level number chosen manually
-  weeklyGoal: 5,
+  // One session a day. It was five; `goalDefault` records which default an
+  // install was given, so load() can move the old one on exactly once.
+  weeklyGoal: 7,
+  goalDefault: 7,
   seeded: false,
   // Has the household been through the welcome? Nothing is seeded until they
   // choose, so the app can be handed to someone genuinely empty.
@@ -92,7 +95,15 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return emptyState();
-    return migrate({ ...emptyState(), ...JSON.parse(raw) });
+    const saved = JSON.parse(raw);
+    const next = migrate({ ...emptyState(), ...saved });
+    // An install saved under the old default of five is moved to seven, once.
+    // A five chosen after this is saved with `goalDefault` beside it and is
+    // left alone. A five chosen before it cannot be told from the default and
+    // moves too, which is the price of the people who never touched it
+    // getting the new goal at all.
+    if (saved.goalDefault !== 7 && saved.weeklyGoal === 5) next.weeklyGoal = 7;
+    return next;
   } catch {
     return emptyState();
   }

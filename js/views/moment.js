@@ -209,7 +209,7 @@ function mount(root) {
   on('[data-exit]', 'click', () => {
     const leave = () => {
       draft = null;
-      history.length > 1 ? history.back() : (location.hash = '#/today');
+      history.length > 1 ? history.back() : (location.hash = '#/activities');
     };
     const dirty =
       draft.context || draft.responses.size || draft.helpers.size ||

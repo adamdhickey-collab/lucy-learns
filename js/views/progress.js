@@ -231,7 +231,7 @@ function render() {
               <div class="empty">
                 <h3>Nothing logged yet</h3>
                 <p>Finish one session and this fills in. Nine sessions is enough to see a trend.</p>
-                <a class="btn btn--quiet" href="#/today" style="margin-top: var(--s-4)">Go practice</a>
+                <a class="btn btn--quiet" href="#/activities" style="margin-top: var(--s-4)">Go practice</a>
               </div>
             </div>
             ${/* "How far through are we" is the question this screen exists to
@@ -269,9 +269,11 @@ function render() {
 
             <section class="section">
               <div class="metric-grid">
+                ${/* The count against the goal. The Today screen used to be
+                      the only place the goal was answered, and it is gone. */ ''}
                 ${metric(
-                  week.count,
-                  week.count === 1 ? 'Session' : 'Sessions',
+                  `${week.count} of ${state.weeklyGoal}`,
+                  'Sessions this week',
                   prior.count ? `${prior.count} last week` : ''
                 )}
                 ${metric(pct(week.calmRate), 'Stayed calm', calmNote(week, prior))}

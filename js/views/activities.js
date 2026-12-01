@@ -39,14 +39,8 @@ function activityCard(activity) {
         />
       </span>
       <div class="body">
-        ${/* The same mark and one-word name the program strip uses, and Today's
-              hero above it. Three places name each activity — the strip, the
-              homework card, and this library — and only two of them agreed.
-              Someone who has learned the row of marks arrives here and has to
-              re-identify all four by full title and thumbnail, which is a
-              second naming system for the same things. Carrying the pair
-              through costs one line and makes the strip and the card
-              obviously the same object. */ ''}
+        ${/* The same mark and one-word name the program strip above the list
+              uses, so the strip and the card are obviously the same object. */ ''}
         <p class="eyebrow eyebrow--marked activity-card-mark">
           <span class="eyebrow-mark">${icon(activity.icon)}</span>
           ${activity.shortTitle}

@@ -3,7 +3,7 @@
   "name": "Lucy Learns",
   "short_name": "Lucy",
   "description": "A private training companion for Lucy.",
-  "start_url": "./index.html#/today",
+  "start_url": "./index.html#/activities",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

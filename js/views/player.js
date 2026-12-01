@@ -1,7 +1,10 @@
 // The guided activity player. One instruction per screen, and one question at
 // the end.
 //
-// Phases: ready → step (1..n, walked once) → ask (did it go well?) → done.
+// Phases: step (1..n, walked once) → ask (did it go well?) → done. A round
+// opened from the activity screen starts on step one, because that screen has
+// already said what the level is and what to bring. `ready` is shown only
+// when the done screen carries straight on into a level nobody has read yet.
 //
 // A round is one walk through the steps. The answer to the one question saves
 // the round and decides the level: went well opens the next one, not yet keeps
@@ -26,6 +29,7 @@ import { addSession, getDog, isStorageOk, resolveCue, setLevel } from '../store.
 import { currentLevel, roundResult } from '../metrics.js';
 import { programProgress, programGain } from '../program.js';
 import { levelPips } from '../programui.js';
+import { primeChime, playChime } from '../chime.js';
 import {
   html,
   join,
@@ -41,20 +45,11 @@ import {
 let session = null;
 let wakeLock = null;
 
-/**
- * Set by Today's "jump back in" shortcut: the next time the player opens, it
- * skips the get-ready screen and lands on step one.
- */
-let skipReadyOnce = false;
-export const requestQuickStart = () => {
-  skipReadyOnce = true;
-};
-
-function begin(activity, level) {
+function begin(activity, level, phase = 'step') {
   session = {
     slug: activity.slug,
     levelNumber: level.number,
-    phase: 'ready',
+    phase,
     stepIndex: 0,
     startedAt: Date.now(),
     // Set when the round is stopped from "too excited". It is the only thing
@@ -69,12 +64,18 @@ function begin(activity, level) {
   resetTimer();
 }
 
+let wakeAsked = false;
+
+/** Asked on every step screen, so it has to be safe to ask twice. */
 async function keepAwake() {
+  if (wakeLock || wakeAsked) return;
+  wakeAsked = true;
   try {
     if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
   } catch {
     /* not supported, or the tab lost focus. Practice still works. */
   }
+  wakeAsked = false;
 }
 
 function releaseAwake() {
@@ -138,7 +139,9 @@ function startTimer() {
       return;
     }
     resetTimer();
-    // A buzz where the phone has one, because the handler is watching the dog.
+    // A sound, and a buzz where the phone has one, because the handler is
+    // watching the dog. See chime.js for what the sound may and may not be.
+    playChime();
     if (navigator.vibrate) navigator.vibrate(200);
     advance();
   }, 200);
@@ -311,7 +314,7 @@ function leavePlayer() {
   releaseAwake();
   const slug = session ? session.slug : null;
   session = null;
-  location.hash = slug ? `#/activity/${slug}` : '#/today';
+  location.hash = slug ? `#/activity/${slug}` : '#/activities';
 }
 
 // ---------------------------------------------------------------------------
@@ -426,7 +429,7 @@ function stepScreen(activity, level) {
                 >${clockText(step.timer * 1000)}</span
               >
               <div class="meter" aria-hidden="true"><span data-timer-fill style="width: 0%"></span></div>
-              <p class="section-note">The next step comes up when the time is up.</p>
+              <p class="section-note">A chime plays and the next step comes up when the time is up.</p>
             </div>`
           : ''}
 
@@ -603,14 +606,6 @@ function render({ slug }) {
   if (!session || session.slug !== slug) {
     begin(activity, currentLevel(activity));
   }
-  if (skipReadyOnce) {
-    skipReadyOnce = false;
-    if (session.phase === 'ready') {
-      session.phase = 'step';
-      session.startedAt = Date.now();
-      keepAwake();
-    }
-  }
   const level = levelOf(activity, session.levelNumber);
 
   let body;
@@ -674,7 +669,6 @@ function wire(root) {
     session.phase = 'step';
     session.stepIndex = 0;
     session.startedAt = Date.now();
-    keepAwake();
     refresh('forward');
   });
 
@@ -689,6 +683,8 @@ function wire(root) {
   });
 
   on('[data-timer-toggle]', 'click', () => {
+    // Inside the tap, which is the only moment a phone grants sound.
+    primeChime();
     if (timerRunning()) pauseTimer();
     else startTimer();
   });
@@ -757,21 +753,22 @@ function wire(root) {
   // Done ----------------------------------------------------------------------
   on('[data-next-level]', 'click', () => {
     // The get-ready screen again, because the next level's setup is new.
-    begin(activity, levelOf(activity, session.result.nextLevel));
+    begin(activity, levelOf(activity, session.result.nextLevel), 'ready');
     refresh('forward');
   });
 
   on('[data-again]', 'click', () => {
     begin(activity, level);
-    session.phase = 'step';
-    keepAwake();
     refresh('forward');
   });
 
   on('[data-finish]', 'click', () => {
     session = null;
-    location.hash = '#/today';
+    location.hash = '#/activities';
   });
+
+  // The screen stays on for as long as there are steps to read.
+  if (session.phase === 'step') keepAwake();
 
   syncTimer(steps);
 
