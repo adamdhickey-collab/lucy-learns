@@ -1848,9 +1848,7 @@ details.disclosure .disclosure-body {
 .player-inner > .step-instruction + .say,
 .player-inner > .step-count + .welcome-title,
 .player-inner > .welcome-body + .welcome-note,
-.player-inner > .welcome-note + .welcome-partner,
-.player-inner > .cleared + .milestone-climb,
-.player-inner > .program-band + .btn {
+.player-inner > .welcome-note + .welcome-partner{
   margin-top: var(--s-4);
 }
 
@@ -1899,39 +1897,6 @@ details.disclosure .disclosure-body {
   position: relative;
 }
 
-.advance-hint {
-  position: absolute;
-  left: 50%;
-  bottom: var(--s-3);
-  transform: translateX(-50%);
-  max-width: calc(100% - var(--s-5));
-  padding: var(--s-1) var(--s-3);
-  border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--text-primary) 88%, transparent);
-  color: var(--text-on-dark);
-  font-size: var(--step--1);
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-  animation: advance-hint-in 400ms var(--ease-soft) both;
-}
-
-@keyframes advance-hint-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 6px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .advance-hint {
-    animation: none;
-  }
-}
 
 /* Right and wrong, side by side.
    ------------------------------------------------------------------------
@@ -2035,29 +2000,6 @@ details.disclosure .disclosure-body {
 }
 
 
-.rep-counter {
-  margin-top: var(--s-4);
-  padding: var(--s-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
-}
-
-.rep-counter .label {
-  font-weight: 600;
-}
-
-.rep-counter small {
-  display: block;
-  color: var(--text-secondary);
-  font-size: var(--step--1);
-  font-weight: 400;
-}
-
 /* Always within thumb reach at the bottom of the step, whatever the step holds. */
 /* The escape hatch, pushed to the bottom of the screen. On a step with a short
    instruction this leaves real space above it, which is the point: it is not
@@ -2075,49 +2017,10 @@ details.disclosure .disclosure-body {
   width: 100%;
 }
 
-/* --- the rep tally --------------------------------------------------------- */
+/* --- the round's one question ---------------------------------------------- */
 
-.tally-actions {
-  display: grid;
-  gap: var(--s-2);
-}
-
-/* The success criteria, shown against the answer they define. Reference
-   weight: it is the yardstick for the tap below it, never a competitor for
-   it, so it takes the sunken tint the count strip uses rather than the raised
-   surface a card would. Compact because it appears on every rep — the full
-   section spacing on the activity page is for a page being read, not a line
-   being checked with a dog waiting. */
-.rep-criteria {
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-md);
-  background: var(--surface-sunken);
-  color: var(--text-primary);
-  font-size: var(--step--1);
-  line-height: 1.45;
-}
-
-.rep-criteria-label {
-  display: block;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-/* The two answers sit side by side, not stacked.
-   ---------------------------------------------------------------------------
-   Stacked they were 88px and 56px with a gap between, and on the judgment
-   screen — the tallest in the app — that put "Not that one" below the fold
-   while "That went well" stayed in reach. A scorekeeper whose optimistic
-   answer is one tap and whose honest answer is a scroll collects optimism,
-   and the entire reason reps are counted as they happen is that the numbers
-   are meant to be observations.
-
-   So reach is equal now and the hierarchy moves into fill and color, which
-   still say "most reps go well" without making the other answer dearer to
-   give. Equal size is also simply truer: both are the same kind of statement
-   about what just happened. */
+/* The two answers sit side by side and the same size, so the honest answer is
+   never the harder one to reach. The hierarchy is in fill and color only. */
 .tally-answers {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2130,419 +2033,67 @@ details.disclosure .disclosure-body {
   border-radius: var(--r-lg);
 }
 
-/* Why the answer labels no longer balance their line breaks.
-   ---------------------------------------------------------------------------
-   `text-wrap: balance` was here from when these buttons carried longer words.
-   With a mic set before the label it began breaking "Not that one" over two
-   lines while "Went well" stayed on one, which makes two buttons that are
-   deliberately identical look like they are not — and that difference in
-   weight is the entire reason they were made equal: the honest answer must
-   not read as the lesser one. Dropping balance is the fix; from 360px up both
-   phrases sit on one line on their own.
-
-   Forcing `nowrap` was the tempting next step and it was wrong. A grid track
-   cannot shrink below a line that refuses to break, so at 320px the pair grew
-   to 334px inside a 320px screen and ran off the edge — invisibly, because
-   the player's scroller clipped it. Below that width the label may wrap, the
-   buttons stay the same size as each other, and nothing leaves the screen. */
+/* Half the inline padding a full-width button takes, and free to shrink: a
+   grid track cannot go below a line that refuses to break, and at 320px the
+   pair ran off the edge of the screen. */
 .tally-answers > .btn {
   min-width: 0;
-  /* Half the inline padding a full-width button takes. That padding exists to
-     keep a label off the edges of a button that spans the screen; in a 2-up
-     grid with the text centered anyway it only narrows the line. It was
-     costing 48px of a 168px button, which left "Not that one" two pixels
-     short of fitting and wrapping it to two lines beside a one-line "Went
-     well" — the two are meant to look identical. */
   padding-inline: var(--s-3);
 }
 
-/* The running count during the rep cycle: one quiet line under the step, not
-   a second scoreboard. The top bar already carries progress toward target;
-   this is the glanceable total plus the one correction control. */
-.rep-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  flex-wrap: wrap;
-  margin-top: var(--s-4);
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-md);
-  background: var(--surface-sunken);
-  color: var(--text-secondary);
-  font-size: var(--step--1);
-}
-
-.rep-strip b {
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.rep-strip em {
-  font-style: normal;
-  color: var(--success);
-  font-weight: 650;
-}
-
-.rep-strip-count {
-  flex: 1 1 8rem;
-}
-
-/* Both corrections sit here at text weight. As full-width buttons they read
-   as primary actions and stacked up into four visible ways to stop; a rep
-   that went wrong and a rep logged wrong are both corrections to the count,
-   and the count is what this row is. */
-.rep-strip-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--s-1);
-  margin-left: auto;
-  flex-wrap: wrap;
-}
-
-/* --tap, not a squeezed 40px: these are reached for with a leash in the
-   other hand. */
-.rep-strip .btn {
-  min-height: var(--tap);
-  padding-inline: var(--s-2);
-}
-
-/* Meeting target is the peak of the session, so it gets the two beats the
-   old counting screen had: the message arrives rather than appearing, and a
-   light sweep travels the top progress bar — the arcade tell that the
-   session was banked. Both fire once, on the render where the target is
-   crossed (.spark is added by the player for one animation's length). */
-.rep-strip--celebrate em {
-  animation: tally-met-in 420ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
-}
-
-@keyframes tally-met-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.player-top .progress-track {
-  /* Containing block for the celebration sweep; overflow already clips it. */
-  position: relative;
-}
-
-.player-top .progress-track.spark::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--success) 55%, transparent) 45%,
-    transparent 90%
-  );
-  animation: tally-sweep 520ms ease-out;
-}
-
-@keyframes tally-sweep {
-  from {
-    transform: translateX(-100%);
-    opacity: 0.9;
-  }
-  to {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-}
-
-/* The celebration is decoration on top of a strip that already changed, so
-   reduced motion drops all of it. Nothing here carries information: the
-   strip text and the toast say everything. */
-@media (prefers-reduced-motion: reduce) {
-  .rep-strip--celebrate em,
-  .player-top .progress-track.spark::after {
-    animation: none;
-  }
-
-  .player-top .progress-track.spark::after {
-    content: none;
-  }
-}
-
-/* The illustration doubles as a tap-to-advance target mid-cycle. No focus
-   stop and no chrome: Next remains the accessible, discoverable path and the
-   picture is a convenience for the thumb that lives up there anyway. */
-[data-advance] {
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* --- hands free ------------------------------------------------------------
-   The clock, kept on screen the whole time it is running. A timer with no
-   visible state is a button that presses itself with no warning, so the
-   strip shows the count and holds the pause and the length beside it. It
-   takes the shape of the rep strip below it — same sunken field, same type
-   — because it is the same kind of thing: a fact about the session with
-   its corrections attached.
-
-   Two rows by design, not by wrapping. The pause, the count and the stepper
-   want 360px in a row and a phone gives the strip 327, and a flex row that
-   wrapped put the stepper alone on a second line with nothing to say why.
-   So the grid says why: the clock's state on the first row, the clock's
-   length on the second, each with its name on the left and its control on
-   the right. */
-
-.pace-strip {
+/* --- the step timer ---------------------------------------------------------
+   Shown on a step that asks for a length of time. The clock is the largest
+   thing on the screen after the instruction, because it is read from across
+   a room by somebody watching a dog. The bar under it fills as the time goes,
+   in the position color: this is "you are here", not banked progress. */
+.step-timer {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: var(--s-2) var(--s-3);
-  margin-top: var(--s-4);
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-md);
-  background: var(--surface-sunken);
-  color: var(--text-secondary);
-  font-size: var(--step--1);
-  /* How far the two names on the left sit in from the strip's edge. The
-     toggle is a pill as wide as its column, and its icon and label sat
-     against the pill's left curve with a wide empty run after them, so they
-     read as pushed into the corner. One value, because the toggle's content
-     and the label below it have to start on the same line, and two copies of
-     a distance are how they stop. */
-  --pace-inset: calc(var(--s-2) + var(--s-3));
-}
-
-/* Set in from the row's edge to match the toggle's own inner padding, so the
-   two names on the left start on the same line. */
-.pace-step-label {
-  padding-left: var(--pace-inset);
-}
-
-/* Drawn as the stepper buttons beside it are — white on the sunken field,
-   with their border — so it reads as a control at rest. It used to be bare
-   text that only turned white under the pointer, which on a phone is never:
-   there is no hover on the screen that this strip is for, so the pause looked
-   like a caption with an icon until it was pressed. --tap tall because it is
-   reached for with a leash in the other hand. */
-.pace-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-height: var(--tap);
-  padding: 0 var(--s-3) 0 var(--pace-inset);
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text-primary);
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.pace-toggle:hover {
-  background: var(--primary-wash);
-}
-
-.pace-mark {
-  display: inline-flex;
-}
-
-.pace-mark svg {
-  width: 20px;
-  height: 20px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Tabular figures, so "Next step in 9s" and "Next step in 10s" take the same
-   room and nothing beside the count shuffles once a second. */
-.pace-count {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  justify-self: end;
-  padding-right: var(--s-2);
-}
-
-/* The same stepper the counts use, with a smaller number. "10s" is a setting
-   rather than a score, and at the score's display size it outweighed the
-   instruction above it. */
-.stepper--pace {
-  gap: var(--s-2);
-}
-
-.stepper--pace output {
-  font-size: var(--step-2);
-  min-width: 3ch;
-}
-
-.stepper--pace button[disabled] {
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-/* On get-ready the stepper sits in a counter row, like the count corrections
-   on the detail screen, so the number has a name beside it. The row's own top
-   margin is dropped because the note wrapper already spaces it from the
-   chips above. */
-.pace-counter {
-  margin-top: 0;
-}
-
-.pace-note > .section-note {
-  margin-top: var(--s-3);
-}
-
-/* The Next button, filling as the clock runs.
-   ---------------------------------------------------------------------------
-   The fill is the darker violet the button already turns on hover, swept
-   left to right beneath the label, so the button reads as charging up to
-   press itself. It is reinforcement rather than the record: the count in the
-   strip carries the same fact as text, which is what lets a 1.4:1 step
-   between two violets stand where a lone indicator would need 3:1. The
-   label is positioned so it paints above the sweep; a static span would sit
-   under an absolutely placed one whatever the source order. */
-.btn--pace {
-  position: relative;
-  overflow: hidden;
-}
-
-/* Hover would paint the whole button the fill's colour and hide the clock,
-   so on this button the fill is the hover state. */
-.btn--pace:hover {
-  background: var(--primary);
-}
-
-.btn-fill {
-  position: absolute;
-  inset: 0;
-  background: var(--primary-dark);
-  transform: scaleX(0);
-  transform-origin: left center;
-  will-change: transform;
-  pointer-events: none;
-}
-
-.btn-pace-label {
-  position: relative;
-}
-
-/* These follow a row of chips, which carries no bottom margin of its own, so
-   the notes sat directly against the switch that reveals them and read as
-   part of the control rather than as a note about it. A chip is a
-   tap target with its own visual weight; text needs room to stop being an
-   extension of it.
-
-   Scoped under .voice-group deliberately: these carry .section-note too, and
-   a bare class ties with it on specificity, so whichever rule sits later in
-   the file wins — which is how this block ended up with a negative top
-   margin pulling the notes into the switch above them. */
-.voice-group .voice-warn,
-.voice-group .voice-note {
-  margin-top: var(--s-4);
-}
-
-/* And the last line of the group wants room before whatever the screen puts
-   next, for the same reason. */
-.voice-group > :last-child {
-  margin-bottom: var(--s-2);
-}
-
-/* Stacked, not side by side. Sharing a row with its label left the select
-   about 300px wide on a phone, which is where voice names go to be truncated
-   — and the names are the entire content of this control. */
-.voice-picker-row {
-  display: block;
-}
-
-.voice-picker-row .label {
-  display: block;
-  margin-bottom: var(--s-2);
-  font-weight: 600;
-  font-size: var(--step--1);
-  color: var(--text-secondary);
-}
-
-/* A native select on purpose: iOS gives it a proper wheel, which beats
-   anything hand-built for a list this long, and it is reachable by keyboard
-   and screen reader without any work. */
-.voice-picker-row select {
-  width: 100%;
-  min-height: 52px;
-  padding: 0 var(--s-4);
-  /* The platform's chevron is drawn tight to the right edge, a thinner
-     stroke and a different grey from the one on every disclosure in the app,
-     so the only two down-arrows a household sees did not match and this one
-     sat closer to its border than the text did to the other. Ours instead:
-     the disclosure's chevron exactly -- same 16px box, same 2.5 stroke, same
-     primary -- inset by --s-4 so it balances the text on the far side.
-     appearance: none is what stops the platform drawing its own beside it,
-     and the two prefixes are still load-bearing on iOS Safari. */
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  /* The chevron's box plus its inset plus a gap, so a long voice name is cut
-     before it reaches the arrow rather than running under it. */
-  padding-inline-end: calc(var(--s-4) * 2 + 16px);
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--r-md);
-  /* One declaration, mark and ground together. Written as two -- the longhands
-     above a `background: var(--surface)` -- the shorthand reset background-image
-     to none and the select rendered with no arrow at all. */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355307a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
-    right var(--s-4) center / 16px 16px no-repeat var(--surface);
-  color: var(--text-primary);
-  font: inherit;
-  /* 16px is a threshold, not a preference: iOS zooms the whole page in when a
-     form control smaller than this takes focus, and then leaves the layout
-     zoomed. Every other note in this block is --step--1; this one cannot be. */
-  font-size: 1rem;
-  line-height: 1.2;
-}
-
-/* The one line on the get-ready screen that says what clears the intro level.
-   A note, not a banner: it is the rule stated early, not a reward, and a card
-   here would outrank the instruction it sits under. The check is the same
-   mark the cleared seal uses, so the sentence and the thing it promises are
-   drawn with one glyph. align-items: flex-start keeps the mark on the first
-   line when the sentence wraps on a narrow phone. */
-.first-level-note {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s-2);
-  margin-top: var(--s-2);
-  color: var(--primary);
-}
-.first-level-note svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  /* Optical: the cap height of the note's own size, so the mark sits on the
-     text's shoulder rather than above it. */
-  margin-top: 0.15em;
-}
-
-.voice-speech-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: var(--s-3);
-  flex-wrap: wrap;
+  margin-top: var(--s-5);
+  padding: var(--s-5) var(--s-4) var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--surface-sunken);
+  text-align: center;
 }
 
-.voice-speech-status .btn {
-  min-height: var(--tap);
-  padding-inline: var(--s-3);
+.step-timer-clock {
+  font-family: var(--font-display);
+  font-size: calc(var(--step-4) * 2);
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
 }
 
-.voice-warn {
-  color: var(--caution-text);
+.step-timer .meter {
+  background: var(--border);
 }
+
+.step-timer .meter > span {
+  background: var(--primary);
+  transition: width 200ms linear;
+}
+
+.step-timer .section-note {
+  margin: 0;
+}
+
+/* Reduced motion keeps the bar and drops the glide: it moves in steps. */
+@media (prefers-reduced-motion: reduce) {
+  .step-timer .meter > span {
+    transition: none;
+  }
+}
+
+.step-timer-skip {
+  margin-bottom: var(--s-2);
+}
+
+/* The level pips under the done screen's verdict. */
+.done-pips {
+  margin-top: var(--s-4);
+}
+
 
 /* The Lucy tab's last lines. Centred and set off from the cards above by a
    section's worth of space, because it is about the app rather than about
@@ -2558,69 +2109,6 @@ details.disclosure .disclosure-body {
   font-variant-numeric: tabular-nums;
 }
 
-/* --- diagnostics -----------------------------------------------------------
-   Plainer than the rest of the app on purpose. This screen is read once, by
-   somebody trying to work out why something is broken, and every value on it
-   has to be legible and copyable rather than handsome. Long strings — a user
-   agent, a voice name — wrap instead of truncating, because a truncated fact
-   is not a fact. */
-
-.diag-table {
-  border-top: 1px solid var(--border);
-}
-
-.diag-row {
-  display: flex;
-  gap: var(--s-3);
-  align-items: baseline;
-  padding: var(--s-2) 0;
-  border-bottom: 1px solid var(--border);
-  font-size: var(--step--1);
-}
-
-.diag-key {
-  flex: 0 0 40%;
-  color: var(--text-secondary);
-  word-break: break-word;
-}
-
-.diag-value {
-  flex: 1 1 auto;
-  min-width: 0;
-  color: var(--text-primary);
-  font-weight: 600;
-  word-break: break-word;
-}
-
-/* Monospaced and selectable: this block exists to be read closely or
-   dragged over with a finger, and proportional type makes a wall of
-   key-value lines harder to scan. It scrolls inside itself rather than
-   stretching the page. */
-.diag-text {
-  margin: 0;
-  max-height: 50vh;
-  overflow: auto;
-  padding: var(--s-3);
-  border-radius: var(--r-md);
-  background: var(--surface-sunken);
-  color: var(--text-primary);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  word-break: break-word;
-  -webkit-user-select: text;
-  user-select: text;
-}
-
-.diag-no {
-  color: var(--caution-text);
-}
-
-.diag-error {
-  color: var(--danger, var(--caution-text));
-}
-
 /* Two halves that are actually halves. `.btn-row` sizes buttons to their
    content, which is right for a Cancel beside a Confirm and wrong for a pair
    of navigation controls that should look like one thing split in two —
@@ -2629,11 +2117,6 @@ details.disclosure .disclosure-body {
 .btn-row--split {
   display: grid;
   grid-template-columns: 1fr 1fr;
-}
-
-/* Alone on the last step, where the rep question is the way on. */
-.btn-row--split > :only-child {
-  grid-column: 1 / -1;
 }
 
 /* Slightly tighter than the app's body setting. These labels are two words
@@ -2649,9 +2132,6 @@ details.disclosure .disclosure-body {
   padding-inline: var(--s-3);
 }
 
-.finish-session {
-  margin-top: var(--s-3);
-}
 
 /* Fourteen faces, four across. At three the grid ran to five rows and pushed
    its own confirm button off the bottom of the sheet; at four it is four rows
@@ -3049,9 +2529,6 @@ details.disclosure .disclosure-body {
   animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
 }
 
-.recommend + .stat-row {
-  animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
-}
 
 @keyframes verdict-settle {
   from {
@@ -3077,32 +2554,6 @@ details.disclosure .disclosure-body {
   font-size: var(--step-1);
 }
 
-.stat-row {
-  display: flex;
-  gap: var(--s-3);
-}
-
-.stat-row .stat {
-  flex: 1;
-  padding: var(--s-3);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  text-align: center;
-}
-
-.stat b {
-  display: block;
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-variant-numeric: tabular-nums;
-  font-variation-settings: 'SOFT' 20, 'WONK' 0, 'opsz' 28;
-}
-
-.stat span {
-  font-size: var(--step--1);
-  color: var(--text-secondary);
-}
 
 /* =========================================================================
    Progress
@@ -4586,14 +4037,6 @@ details.disclosure .disclosure-body {
 
 /* --- taller options for the one-tap result screen -------------------------- */
 
-.options--tall .option {
-  min-height: 76px;
-  padding: var(--s-4);
-}
-
-.options--tall .option strong {
-  font-size: var(--step-1);
-}
 
 /* =========================================================================
    Welcome / first run
@@ -5717,132 +5160,13 @@ details.disclosure .disclosure-body {
 
 /* --- the program band on the done screen ---------------------------------- */
 
-.program-band {
-  margin-top: var(--s-5);
-  padding: var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--surface-sunken);
-}
-
-.program-band-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-3);
-  margin-bottom: var(--s-2);
-}
-
-.program-band-top span {
-  font-size: var(--step--1);
-  font-weight: 700;
-}
-
-.program-band-top b {
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  color: var(--primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.program-band .meter {
-  background: var(--border);
-}
-
-.program-band .meter > span {
-  transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.program-band p {
-  margin: var(--s-2) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--step--1);
-}
-
-.program-band--moved .program-band-top b {
-  animation: band-pop 500ms 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-@keyframes band-pop {
-  0% {
-    transform: scale(1);
-  }
-  45% {
-    transform: scale(1.22);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
 
 /* --- finishing an activity, and finishing the program --------------------- */
 
-.finale {
-  position: relative;
-  margin-top: var(--s-4);
-  padding: var(--s-5) var(--s-4) var(--s-4);
-  border-radius: var(--r-lg);
-  border: 1px solid var(--reward);
-  background: var(--reward-wash);
-  text-align: center;
-}
-
-.finale > svg {
-  width: 32px;
-  height: 32px;
-  fill: none;
-  stroke: var(--reward-text);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.finale .eyebrow {
-  margin: var(--s-2) 0 0;
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 700;
-  color: var(--reward-text);
-}
-
-.finale h2 {
-  margin: var(--s-1) 0 var(--s-2);
-  font-size: var(--step-3);
-  line-height: 1.15;
-}
-
-.finale p {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: var(--step-0);
-  line-height: 1.5;
-}
-
-.finale--program {
-  border-width: 2px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .finale {
-    animation: finale-in 520ms 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-}
-
-@keyframes finale-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .program-head .meter > span,
-  .program-strip .meter > span,
-  .program-band .meter > span {
+  .program-strip .meter > span{
     transition: none;
   }
 
@@ -5852,9 +5176,6 @@ details.disclosure .disclosure-body {
     transform: none;
   }
 
-  .program-band--moved .program-band-top b {
-    animation: none;
-  }
 }
 
 /* Handed across a table or printed for the file: the report is a document. */
@@ -6179,126 +5500,6 @@ svg.icon--solid {
   }
 }
 
-/* =========================================================================
-   Level cleared
-   The biggest thing earnable inside an activity, which until now landed as a
-   clause in a sentence on the done screen.
-   ========================================================================= */
-
-.cleared {
-  position: relative;
-  margin-top: var(--s-5);
-  padding: var(--s-5) var(--s-4) var(--s-4);
-  border-radius: var(--r-lg);
-  border: 1px solid var(--primary-wash);
-  background: var(--primary-wash);
-  text-align: center;
-}
-
-.cleared-seal {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin: 0 auto;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--text-on-dark);
-}
-
-.cleared-seal svg {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* One ring, once. It reads as the stamp landing rather than as a thing still
-   loading, which a repeating pulse would. */
-.cleared-seal::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid var(--primary);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .cleared-seal {
-    animation: seal-in 520ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
-  }
-
-  .cleared-seal::after {
-    animation: seal-ring 620ms 220ms ease-out both;
-  }
-}
-
-@keyframes seal-in {
-  from {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes seal-ring {
-  from {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.75);
-  }
-}
-
-.cleared h2 {
-  margin: var(--s-3) 0 var(--s-1);
-  font-size: var(--step-2);
-}
-
-.cleared p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--step--1);
-}
-
-.cleared .pips-row {
-  margin-top: var(--s-4);
-  justify-content: center;
-}
-
-.cleared-pips {
-  display: flex;
-  justify-content: center;
-  margin-top: var(--s-4);
-}
-
-/* The mastery move, when a session changes which rung a level stands on. It
-   replaces a chip that stated the new rung without ever showing the ladder it
-   belonged to. */
-.milestone-climb {
-  padding: var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--surface-sunken);
-}
-
-.milestone-climb p {
-  margin: 0 0 var(--s-4);
-  font-size: var(--step--1);
-  text-align: center;
-}
-
-.milestone-climb strong {
-  font-weight: 700;
-}
 
 /* --- named but not built --------------------------------------------------
    Same card geometry as a real activity so the library reads as one list, but
@@ -6446,8 +5647,7 @@ svg.icon--solid {
   .toast,
   .recommend .verdict-art,
   .recommend h1,
-  .recommend > p,
-  .recommend + .stat-row {
+  .recommend > p{
     animation: none;
     opacity: 1;
     transform: none;
@@ -6463,7 +5663,6 @@ svg.icon--solid {
   /* These report a value by moving. Landing on it instantly is still correct;
      sliding to it is the part reduced motion does not want. */
   .player-top .progress-track > span,
-  .tally-meter > span,
   details.disclosure summary::after {
     transition: none;
   }
@@ -6505,32 +5704,7 @@ svg.icon--solid {
 }
 
 /* --- what happens next, after a level is earned --------------------------- */
-.level-moved {
-  text-align: center;
-}
 
-.level-moved p {
-  color: var(--text-secondary);
-}
-
-.level-moved strong {
-  color: var(--text-primary);
-}
-
-/* The activity the program has actually moved to. Accented because it is the
-   instruction — the line above it is a receipt for something already done. */
-.level-moved-next {
-  margin-top: var(--s-2);
-  color: var(--primary-dark);
-}
-
-.level-moved-next strong {
-  color: var(--primary-dark);
-}
-
-.level-moved .btn {
-  margin-top: var(--s-4);
-}
 
 /* ---------------------------------------------------------------------------
    Screen entrances and celebration moments.
@@ -6634,127 +5808,15 @@ svg.icon--solid {
   }
 }
 
-/* Level cleared: the seal lands with a spring, a ring washes out from behind
-   it, and six particles are thrown clear. This is the app's jackpot moment
-   and the one place a burst is earned — it renders once, on the done screen,
-   when a level is actually behind them.
-
-   The ring is a border scaling up through transparency rather than a filled
-   circle, so it reads as a shockwave and never covers the checkmark. */
-.cleared-seal {
-  animation: seal-land 480ms var(--spring) 100ms both;
-}
-
-@keyframes seal-land {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.cleared {
-  overflow: hidden;
-}
-
-.cleared-burst {
-  position: absolute;
-  /* Centered on the seal: the banner's top padding plus half the seal. */
-  top: calc(var(--s-5) + 22px);
-  left: 50%;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-
-.cleared-burst::before {
-  content: '';
-  position: absolute;
-  top: -22px;
-  left: -22px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid var(--primary);
-  animation: burst-ring 640ms var(--ease-soft) 180ms both;
-}
-
-@keyframes burst-ring {
-  from {
-    opacity: 0.55;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.4);
-  }
-}
-
-.cleared-burst i {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  background: var(--primary);
-  /* Each particle flies along its own angle; the rotate spends the throw. */
-  animation: burst-fly 700ms var(--ease-soft) 180ms both;
-}
-
-.cleared-burst i:nth-child(2) { --fx: 34px;  --fy: -44px; background: var(--success); }
-.cleared-burst i:nth-child(3) { --fx: 52px;  --fy: 6px;   background: var(--caution-text); width: 5px; height: 5px; }
-.cleared-burst i:nth-child(4) { --fx: -34px; --fy: -44px; background: var(--caution-text); width: 5px; height: 5px; }
-.cleared-burst i:nth-child(5) { --fx: -52px; --fy: 6px;   background: var(--success); }
-.cleared-burst i:nth-child(6) { --fx: 0;     --fy: -58px; }
-.cleared-burst i:nth-child(1) { --fx: 14px;  --fy: -52px; }
-
-@keyframes burst-fly {
-  from {
-    opacity: 1;
-    transform: translate(0, 0) rotate(0deg);
-  }
-  to {
-    opacity: 0;
-    transform: translate(var(--fx, 20px), var(--fy, -40px)) rotate(140deg);
-  }
-}
-
-/* The finale (activity or program complete) rises like a section but with the
-   spring, because it is the bigger news and has earned the bigger landing. */
-.finale {
-  animation: finale-land 480ms var(--spring) 200ms both;
-}
-
-@keyframes finale-land {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .nav-fresh .screen > *,
   .nav-fresh .tabbar a[aria-current='page'] svg,
   .nav-fresh .bars .bar i,
-  .nav-fresh .insight svg,
-  .cleared-seal,
-  .cleared-burst::before,
-  .cleared-burst i,
-  .finale {
+  .nav-fresh .insight svg{
     animation: none;
   }
 
-  /* The particles only exist to fly; parked, they would sit on the banner as
-     six specks. The end state of their animation is opacity 0 — mirror it. */
-  .cleared-burst {
-    display: none;
-  }
 }
 
 /* The activity's program mark inside its library card. Tighter than the

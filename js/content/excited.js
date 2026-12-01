@@ -246,7 +246,7 @@ export const ACTIVITIES = [
     coverImage: 'door-stay-02-cue',
     estimatedMinutes: 5,
     difficulty: 'beginner',
-    equipment: ['Small treats', '{Their} bed or a marked spot', 'A timer or a clock'],
+    equipment: ['Small treats', '{Their} bed or a marked spot'],
     safetyNotes: [
       'Always end a stay with your release word. A stay {she} ends on {their} own is not a stay.',
       'If {dog} gets up early, re-start the stay and release {her} properly afterwards.',
@@ -254,6 +254,10 @@ export const ACTIVITIES = [
     ],
     fallbackImage: BREATHER,
     fallbackSteps: FALLBACK_STEPS,
+    // `timer` is the seconds the player counts down on that step; when it runs
+    // out the player moves on by itself. Where the handout gives a range, the
+    // timer is the short end of it: the level is cleared by the least it asks.
+    //
     // Step three names its duration on every level. It said "Hold the count
     // for this level", and the count was printed only on the get-ready screen,
     // which is gone by step three — a household mid-rep had no way to find out
@@ -271,9 +275,10 @@ export const ACTIVITIES = [
         helper: 'The pause tells {her} the cue is finished and the waiting has started.',
       },
       {
-        instruction: 'Stand right beside {her} and count up to 30 seconds.',
+        timer: 30,
+        instruction: 'Stand right beside {her} for 30 seconds.',
         helper:
-          'Start at five seconds and add a few each rep. Watch the clock rather than {her}: a stay that is guessed at drifts shorter every session. If {dog} gets up, go back to the last count that worked.',
+          'The timer keeps the count, so you can watch {her}. If {dog} gets up, ask again and restart the timer.',
       },
       {
         instruction: 'Mark it while {dog} is still in position, and pay {her} there.',
@@ -281,7 +286,7 @@ export const ACTIVITIES = [
         helper:
           'If you have stepped away, walk back to {her} to pay. Calling {her} to you for the treat teaches {her} that breaking the stay is what earns it.',
       },
-      { instruction: 'Release {her} with your word, then reset for the next rep.', cue: 'Ok' },
+      { instruction: 'Release {her} with your word.', cue: 'Ok' },
     ],
     levels: [
       {
@@ -310,14 +315,15 @@ export const ACTIVITIES = [
         // helper still promised the down-stay "at level two" on level two.
         overrides: {
           0: {
-            instruction: 'Ask {dog} to lie down. Ask for a sit instead on the next rep.',
+            instruction: 'Ask {dog} to lie down. Ask for a sit instead next time.',
             cue: 'Down',
             helper:
-              'Swap between the two each rep, so “Stay” comes to mean hold whatever position you asked for.',
+              'Swap between the two each time, so “Stay” comes to mean hold whatever position you asked for.',
           },
           2: {
-            instruction: 'Stay close and count up to one minute.',
-            helper: 'Build to the minute across the session. The first rep does not have to be the longest.',
+            timer: 60,
+            instruction: 'Stay close for one minute.',
+            helper: 'If {dog} gets up, ask again and restart the timer.',
           },
         },
       },
@@ -334,6 +340,7 @@ export const ACTIVITIES = [
         ],
         overrides: {
           2: {
+            timer: 120,
             instruction: 'Hold for two to three minutes, and look at your phone while it runs.',
             helper:
               'Or write a grocery list: anything ordinary. Looking away is the point of this level. Stay close enough to stop a break, but stop watching {her}.',
@@ -350,6 +357,7 @@ export const ACTIVITIES = [
         successCriteria: ['Holds while you are out of sight', 'Still there when you come back'],
         overrides: {
           2: {
+            timer: 180,
             instruction: 'Hold three to four minutes nearby, then leave the room for thirty seconds.',
             helper:
               'Leave before {she} expects it and come back before {she} worries. Out of sight is a big raise; thirty seconds of it is plenty.',
@@ -369,6 +377,7 @@ export const ACTIVITIES = [
         ],
         overrides: {
           2: {
+            timer: 240,
             instruction: 'Hold for four to five minutes while you do something exciting.',
             helper: 'Answer the door, throw a toy, or make a snack. This is the level the whole handout is aiming at. If {dog} breaks, make the exciting thing smaller before you make the stay shorter.',
           },
@@ -418,6 +427,7 @@ export const ACTIVITIES = [
           'If {dog} does not know the word yet, walk calmly into {their} space until {she} steps back over the line, then pay {her} on {their} side.',
       },
       {
+        timer: 300,
         instruction: 'Get on with your job for at least five minutes, and stop watching {her}.',
         helper:
           'This is the exercise. If you stand and watch the line, you are the one holding it rather than {her}.',
@@ -456,6 +466,7 @@ export const ACTIVITIES = [
         ],
         overrides: {
           2: {
+            timer: 0,
             instruction: 'Answer the door, make dinner, or play a family game while {she} holds the line.',
             helper:
               'The exciting thing is the point now. Be as firm about the line as you want {her} to be, and do not check on {her} mid-job.',
@@ -628,6 +639,7 @@ export const ACTIVITIES = [
         helper: 'The faster {she} sits, the faster the food arrives. That is the whole lesson.',
       },
       {
+        timer: 30,
         instruction: 'Run again straight away, and repeat until thirty seconds are up.',
         helper: 'Stop while {she} still wants more. Ending on a keen sit is what makes tomorrow’s round easy.',
       },
@@ -695,7 +707,7 @@ export const ACTIVITIES = [
       },
       {
         instruction: 'Pay from one hand, then the other next time.',
-        helper: 'Swap hands every rep so {she} never learns which one to watch.',
+        helper: 'Swap hands every time so {she} never learns which one to watch.',
       },
     ],
     levels: [
@@ -726,6 +738,7 @@ export const ACTIVITIES = [
             cue: 'Watch me',
           },
           3: {
+            timer: 5,
             instruction: 'Count five to ten seconds while {she} holds your eyes, then mark it.',
             cue: 'Yes!',
             helper: 'Start at the short end and build. If {she} looks away first, the count was too long: pay the next one sooner.',
@@ -743,6 +756,7 @@ export const ACTIVITIES = [
         overrides: {
           2: { instruction: 'Ask for {their} eyes with the distraction already going.', cue: 'Watch me' },
           3: {
+            timer: 10,
             instruction: 'Count ten to twenty seconds while {she} holds your eyes, then mark it.',
             cue: 'Yes!',
             helper: 'Start at the short end and build. If {she} looks away first, the count was too long: pay the next one sooner.',
@@ -765,6 +779,7 @@ export const ACTIVITIES = [
           },
           2: { instruction: 'Ask for {their} eyes with the world going on behind you.', cue: 'Watch me' },
           3: {
+            timer: 20,
             instruction: 'Count twenty seconds while {she} holds your eyes, then mark it.',
             cue: 'Yes!',
             helper: 'Start at the short end and build. If {she} looks away first, the count was too long: pay the next one sooner.',
@@ -801,6 +816,7 @@ export const ACTIVITIES = [
             helper: 'The leash stays in one hand; there is no putting both hands behind your back on a walk.',
           },
           3: {
+            timer: 10,
             instruction: 'Count ten to fifteen seconds while {she} holds your eyes, then mark it.',
             cue: 'Yes!',
             helper: 'Start at the short end and build. If {she} looks away first, the count was too long: pay the next one sooner.',
@@ -1196,6 +1212,7 @@ export const ACTIVITIES = [
         successCriteria: ['Holds a minute', 'Stays put while you move about the room'],
         overrides: {
           2: {
+            timer: 60,
             instruction: 'Ask {her} to stay for up to a minute while you do something small nearby.',
             cue: 'Stay',
             helper: 'Fill a glass, check your phone. Ordinary, brief, and not about {her}.',
@@ -1216,6 +1233,7 @@ export const ACTIVITIES = [
         ],
         overrides: {
           2: {
+            timer: 180,
             instruction: 'Ask {her} to stay three to five minutes, and open the front door partway through.',
             cue: 'Stay',
             helper:
@@ -1275,7 +1293,7 @@ export const ACTIVITIES = [
       {
         instruction: 'Say the word quietly while {she} lies there, then step off the leash.',
         cue: 'Settle',
-        helper: 'That ends the rep. The word goes on the behavior, not before it. Only once {she} lies down quickly will it work as a request.',
+        helper: 'That ends the round. The word goes on the behavior, not before it. Only once {she} lies down quickly will it work as a request.',
       },
     ],
     levels: [

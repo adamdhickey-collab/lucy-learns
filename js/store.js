@@ -60,20 +60,6 @@ const emptyState = () => ({
   incidents: [],
   levelOverrides: {}, // activityId -> level number chosen manually
   weeklyGoal: 5,
-  /**
-   * How many repetitions a session aims for, 1 to 5.
-   *
-   * A cap rather than a replacement. Every level in the program carries its
-   * own `reps` — the number The Canine Coach asks for there, 4 or 5 — and this
-   * lowers it without ever raising it above what the program wanted. At 5 the
-   * levels keep their own numbers; at 3, which is the default, everything
-   * shortens to 3.
-   *
-   * It defaults below every level's own count on purpose. A session that ends
-   * while the dog is still going well is the one worth having, and the number
-   * on the screen is what most households will actually stop at.
-   */
-  repsPerSession: 3,
   seeded: false,
   // Has the household been through the welcome? Nothing is seeded until they
   // choose, so the app can be handed to someone genuinely empty.
@@ -81,22 +67,6 @@ const emptyState = () => ({
   // js/content/excited.js; the dog and the handler above are seeded from
   // config.js either way, so what this skips is the asking, not the answers.
   onboarded: SKIP_SETUP,
-  // One-time hints already shown, by id. A set of ids rather than a flag per
-  // hint so adding the next one needs no migration: an install saved before a
-  // hint existed simply does not list it, and sees it once.
-  hintsSeen: [],
-  /** Reading the steps aloud, off until asked for. */
-  voice: { speak: false, voiceURI: '' },
-  /**
-   * The steps turning by themselves, off until asked for.
-   *
-   * `seconds` is how long each step stays up before the next one comes. It
-   * is one number for every step rather than one per step, because the
-   * household changes it mid-session from the step screen — the same number
-   * this stores — and a value that is easy to nudge beats a table of guesses
-   * that would be wrong for their dog anyway.
-   */
-  pace: { auto: false, seconds: 10 },
   notes: '',
 });
 
@@ -168,13 +138,13 @@ function migrate(next) {
   if (Array.isArray(next.people)) {
     next.people = next.people.map((p) => (p && p.avatar ? p : { ...p, avatar: 'handler' }));
   }
-  // Listening for spoken commands is gone. An install that had it on keeps
-  // the flag in storage forever otherwise, and a flag nothing reads is the
-  // kind of thing that gets read again by accident two refactors later.
-  if (next.voice && 'listen' in next.voice) {
-    const { listen: _dropped, ...voice } = next.voice;
-    next.voice = voice;
-  }
+  // Reading aloud, the step timer, the reps setting and the one-time hints are
+  // gone. Dropped from saved installs too, so a flag nothing reads is not
+  // read again by accident two refactors later.
+  delete next.voice;
+  delete next.pace;
+  delete next.repsPerSession;
+  delete next.hintsSeen;
   // "They" is no longer offered (see PRONOUNS). fillDog already reads it as
   // "she", but the dog sheet would open with neither chip pressed — a choice
   // shown as unmade that the app is quietly making anyway.
@@ -375,28 +345,6 @@ export function setWeeklyGoal(n) {
   persist();
 }
 
-/** Clamped on read as well as write: a bad stored value cannot break a session. */
-const clampReps = (n) => Math.min(5, Math.max(1, Math.round(Number(n) || 0) || 3));
-
-export const getRepsPerSession = () => clampReps(state.repsPerSession);
-
-export function setRepsPerSession(n) {
-  state.repsPerSession = clampReps(n);
-  persist();
-}
-
-/**
- * How many reps this level should aim for, once the household's setting is
- * applied. The one place the two numbers meet, so nothing has to remember
- * which of them wins.
- */
-export const repTarget = (level) => Math.min(level && level.reps ? level.reps : 5, getRepsPerSession());
-
-export function setNotes(text) {
-  state.notes = text;
-  persist();
-}
-
 // --- who this is ------------------------------------------------------------
 
 /** The dog this install is about. */
@@ -539,81 +487,6 @@ export const isOnboarded = () => state.onboarded;
 
 export function completeOnboarding() {
   state.onboarded = true;
-  persist();
-}
-
-/** Read-aloud preferences. Defaulted here so installs saved before it exist. */
-export const getVoice = () => ({
-  speak: false,
-  voiceURI: '',
-  ...(state.voice || {}),
-});
-
-export function setVoice(patch) {
-  state.voice = { ...getVoice(), ...patch };
-  persist();
-}
-
-/**
- * The seconds a step may stay up for, in the order the stepper walks them.
- *
- * A ladder rather than a linear step. Five seconds is "ring or knock once";
- * ninety is a stay that is meant to be long. Walking that range five seconds
- * at a time takes seventeen taps, and the taps happen with a dog waiting, so
- * the rungs widen as they climb — each is a different length of step, not a
- * different decimal.
- */
-export const PACE_LADDER = [5, 8, 10, 15, 20, 30, 45, 60, 90];
-
-/** The nearest rung to any number, so a stored value is always one of them. */
-const snapPace = (n) => {
-  const value = Number(n);
-  if (!Number.isFinite(value)) return 5;
-  return PACE_LADDER.reduce((best, rung) =>
-    Math.abs(rung - value) < Math.abs(best - value) ? rung : best
-  );
-};
-
-/**
- * Step-timer preferences. Defaulted here so installs saved before it exist.
- *
- * Five seconds to start, the bottom rung. The first number somebody sees is
- * the one they judge the feature by, and ten felt like the phone had
- * stopped: a step read aloud in two seconds then sat for eight. Five is
- * short enough to be obviously a timer, and the plus is right beside it.
- */
-export const getPace = () => {
-  const stored = state.pace || {};
-  return { auto: Boolean(stored.auto), seconds: snapPace(stored.seconds ?? 5) };
-};
-
-export function setPace(patch) {
-  state.pace = { ...getPace(), ...patch };
-  state.pace.seconds = snapPace(state.pace.seconds);
-  persist();
-}
-
-/**
- * One rung up or down. Returns the new value, and stays put at either end
- * rather than wrapping — a stepper that jumps from ninety to five is a
- * stepper that just cost somebody a rep.
- */
-export function stepPace(direction) {
-  const { seconds } = getPace();
-  const at = PACE_LADDER.indexOf(seconds);
-  const next = PACE_LADDER[Math.min(Math.max(at + Math.sign(direction), 0), PACE_LADDER.length - 1)];
-  if (next !== seconds) setPace({ seconds: next });
-  return next;
-}
-
-/** Whether a one-time hint has already had its turn. */
-export const hintSeen = (id) => (state.hintsSeen || []).includes(id);
-
-/** Spend a one-time hint. Idempotent, so callers need not check first. */
-export function markHintSeen(id) {
-  if (!state.hintsSeen) state.hintsSeen = [];
-  if (state.hintsSeen.includes(id)) return;
-  state.hintsSeen.push(id);
   persist();
 }
 

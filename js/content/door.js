@@ -438,6 +438,7 @@ export const ACTIVITIES = [
         successCriteria: ['Holds the bed for 20 to 30 seconds of talking'],
         overrides: {
           2: {
+            timer: 20,
             instruction: 'Chat with an imaginary guest for twenty seconds.',
             image: 'door-stay-03-conversation',
             helper: 'Use your real greeting voice. The excitement in your tone is the hard part.',

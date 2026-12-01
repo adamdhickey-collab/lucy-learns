@@ -1,6 +1,6 @@
 // Mastery, progression, and weekly summary calculations.
 
-import { LIVE_ACTIVITIES, activityById, isPractice, levelOf } from './content.js';
+import { LIVE_ACTIVITIES, activityById, levelOf } from './content.js';
 import { getState, chosenLevel, getDog } from './store.js';
 
 export const MASTERY = {
@@ -26,36 +26,23 @@ export const MASTERY_LADDER = [
 const WATCH = ['barked', 'jumped', 'nipped', 'pulled', 'broke_position'];
 
 /**
- * The shortest session that is allowed to advance a level on its own.
+ * The one rule a level moves on.
  *
- * Exported so the setting screen can say the same number rather than repeat it
- * in prose and drift from it later.
+ * A round is one walk through the steps, and it ends on one question: did it
+ * go well? Yes clears the level and opens the next one. Not yet keeps the
+ * level for next time. Nothing else decides a level.
+ *
+ * The app used to weigh a rep floor, an 80% rate, an arousal ceiling and a
+ * nipping tag, with a softer bar for level one, and the household could not
+ * tell from the screen why a good session had left the level where it was.
+ *
+ * The three quarters is for sessions logged before this rule, which counted
+ * several reps each. A round logged now is one rep, so it is 1 of 1 or 0 of 1.
  */
-export const MIN_REPS_TO_ADVANCE = 3;
-
-/**
- * The level that clears for turning up, and the test for it.
- *
- * Level 1 of every activity is the easy one by design -- the doorbell rings
- * and nothing is asked of the dog yet -- and it is the level a household
- * meets the app on. Holding it to the same bar as level 6 meant a real first
- * session could be run, counted and logged and still leave every number on
- * the screen exactly where it started: nothing cleared, nothing opened, no
- * sign the app had noticed. That is the session that decides whether there is
- * a second one, and it was the one session guaranteed to look like nothing.
- *
- * So level 1 asks what a first level can honestly ask: that they ran it, and
- * that something went well. One repetition is enough. Nothing above level 1
- * moves -- the bar that protects the training is still there, one level up,
- * by which point the household has watched the app work once.
- *
- * This is not a participation trophy in the sense that worries me, because
- * the claim stays true: level 1 IS cleared once a dog has done it once. What
- * changed is that the app stopped asking the first level to prove the same
- * thing as the last.
- */
-export const INTRO_LEVEL = 1;
-export const clearsOnEffort = (levelNumber) => levelNumber === INTRO_LEVEL;
+export const wentWell = (session) => {
+  const reps = session.repetitions || 0;
+  return reps > 0 && (session.successfulRepetitions || 0) / reps >= 0.75;
+};
 
 /**
  * Total repetitions behind a set of sessions — the denominator under every
@@ -142,179 +129,43 @@ export function activityMastery(activityId) {
 }
 
 /**
- * Should the household move up a level?
- * Two sessions at 80%+, no nipping, at most one jump each, arousal 3 or lower.
+ * What the done screen says after a round. Three outcomes, and the round's own
+ * answer picks between them.
+ *
+ * `key` names the picture the done screen draws above the title, in
+ * VERDICT_ART in content.js. `pilot.mjs verify` checks every key written here
+ * has a picture.
+ *
+ * `nextLevel` is set when there is a level above this one to open.
  */
-export function readyToAdvance(activityId, levelNumber) {
-  // One clean session, not two.
-  //
-  // The bar itself is unchanged — 80% of reps, calm, no nipping — but it used
-  // to have to be cleared twice in a row before the app would move. That meant
-  // a household could have a genuinely good session and watch the level sit
-  // exactly where it was, which is the opposite of the feedback a good session
-  // should get. The quality gate is doing the real work here; the repeat count
-  // was mostly making progress feel unavailable.
-  //
-  // A level is still not "mastered" on one session — that is what the mastery
-  // ladder tracks, and it still wants sessions across separate days. This only
-  // decides which level to queue next.
-  const sessions = sessionsAt(activityId, levelNumber).slice(0, 1);
-  if (!sessions.length) return false;
-  return sessions.every((s) => {
-    const reps = s.repetitions || 0;
-    const tags = s.behaviorsObserved || [];
-    // The intro level opens the next one on a single repetition that went
-    // well. Nipping still holds it, and deliberately: a dog over threshold on
-    // the easiest level in the program is the one case where moving up is the
-    // wrong answer, and the branch above this sends that session to the
-    // fallback advice instead.
-    //
-    // A practice takes the same branch at every level, not just the first.
-    // The rule below divides successes by repetitions, and a practice has one
-    // of each by definition -- one pass, one observation -- so it would be
-    // held at reps < 3 forever and never open the level after it. Today all
-    // four practices have a single level and nothing would notice; the fifth
-    // one written with two levels would, silently, which is the kind of trap
-    // worth closing while the reason is still on screen.
-    if (clearsOnEffort(levelNumber) || isPractice(activityById(activityId))) {
-      return (s.successfulRepetitions || 0) >= 1 && !tags.includes('nipped');
-    }
-    // A rate needs something under it. Reps per session is a setting now, and
-    // at its floor a single good repetition is a 100% session — enough, on the
-    // rule below, to move the household up a level on one lucky pass. Three is
-    // the smallest count where the 80% bar is asking for a pattern rather than
-    // an outcome, so shorter sessions still log, still count toward mastery,
-    // and simply do not decide the next level on their own.
-    if (reps < MIN_REPS_TO_ADVANCE) return false;
-    const rate = reps ? (s.successfulRepetitions || 0) / reps : 0;
-    return rate >= 0.8 && !tags.includes('nipped') && (s.arousalLevel || 4) <= 3;
-  });
-}
-
-/**
- * The one-line verdict, which has to agree with the answer the household just
- * gave it.
- *
- * This used to be a fixed `${pct}% success, calm throughout.` — and
- * `readyToAdvance` accepts arousal up to 3, which is *Calm*, *Some excitement*
- * and *Very excited*. So a household that had just tapped "Very excited — hard
- * to reach" was told on the very next screen that she was calm. Found by a
- * blind run-through of the app: the tester picked "Some excitement", read
- * "calm throughout", and re-read it twice trying to work out which one the app
- * meant.
- *
- * In an app whose entire subject is a dog's arousal, contradicting the
- * household's own reading of it is the one thing the summary must never do —
- * it teaches them the number is not listening.
- *
- * Unknown arousal makes no claim at all rather than assuming the best.
- */
-function verdict(pct, arousal) {
-  if (arousal === 1) return `${pct}% success, calm throughout.`;
-  if (arousal === 2) return `${pct}% success, wiggly but with you the whole way.`;
-  if (arousal === 3) {
-    return `${pct}% success, though {dog} was wired for it — no harm in repeating this level once more.`;
-  }
-  return `${pct}% success.`;
-}
-
-/**
- * Feedback shown on the recommendation screen right after a session.
- *
- * `key` names the picture the done screen draws above the title — one per
- * verdict, in VERDICT_ART in content.js. It is a field of its own rather than
- * a slug derived from `title`, because the titles are copy and get reworded;
- * `suggest` cannot carry it either, since that has three values for seven
- * verdicts. `pilot.mjs verify` checks that every key returned here has a
- * picture, so a new branch without one fails there rather than rendering a
- * broken image on the emotional peak of the app.
- */
-export function recommendation(activity, level, session) {
-  const reps = session.repetitions || 0;
-  const rate = reps ? (session.successfulRepetitions || 0) / reps : 0;
-  const tags = session.behaviorsObserved || [];
-  const pct = Math.round(rate * 100);
-
+export function roundResult(activity, level, session) {
   if (session.arousalLevel >= 4) {
     return {
       key: 'good-call-stopping',
       title: 'Good call stopping',
-      body: 'Ending early is a real training decision, not a failure. Next time start one level easier and finish while {dog} is still winning.',
-      suggest: 'down',
+      body: 'Stopping early is a training decision, not a failure. Try this level again when {dog} is calm.',
     };
   }
-  if (!reps) {
-    // Finished without counting anything — logged, but there is nothing to
-    // score, so do not lecture about success rates that do not exist.
+  if (!wentWell(session)) {
     return {
-      key: 'session-logged',
-      title: 'Session logged',
-      body: 'No repetitions counted this time. Ready whenever you two are.',
-      suggest: 'stay',
+      key: 'coming-along',
+      title: 'Not yet',
+      body: `Level ${level.number} again next time. Make it shorter or calmer, and stop on a win.`,
     };
   }
-  if (tags.includes('nipped')) {
-    return {
-      key: 'take-the-pressure-off',
-      title: 'Take the pressure off',
-      body: `Nipping usually means {dog} is over threshold. Repeat this level with more distance from whatever set {her} off before adding anything new.`,
-      suggest: 'stay',
-    };
-  }
-  if (readyToAdvance(activity.id, level.number) && level.number < activity.levels.length) {
+  if (level.number < activity.levels.length) {
     const next = levelOf(activity, level.number + 1);
     return {
       key: 'ready-for-next-step',
-      title: 'Ready for the next step',
-      // No preview of the next level's setup here. The done screen states
-      // which activity the program is actually pointing at, and that is often
-      // a different one — describing what level 2 involves directly above
-      // "up next: Stay While the Door Opens" put two different futures on the
-      // same screen. This is the verdict; the notice below it is the plan.
-      body: verdict(pct, session.arousalLevel),
-      suggest: 'up',
+      title: `Level ${level.number} done`,
+      body: `Level ${next.number} is next: ${next.title}.`,
       nextLevel: next.number,
     };
   }
-  if (rate >= 0.8) {
-    return {
-      key: 'nice-progress',
-      title: 'Nice progress',
-      // Not "this level is done": clearing a level and being ready to leave it
-      // are two different bars — 75% once, against 80% twice — and the done
-      // screen can show both at the same time. Saying "done" next to a "Level
-      // 4 cleared" stamp made one of them look wrong.
-      // Reached only when readyToAdvance said no, and past the arousal and
-      // nipping branches above the only thing left for it to have said no to
-      // is the rep floor. Say that, then. "Keep her calm through a whole
-      // session" was the sentence here before, and after a one-rep session it
-      // sat beside a "Level 1 cleared" card promising something the same
-      // screen had just withheld.
-      // A practice has one pass and no count, so "1 of 1 reps went well" is
-      // the app reporting a statistic about a number it invented. It is also
-      // never short of the rep floor, because that floor does not apply to it
-      // -- see readyToAdvance -- so only the second sentence can be true here.
-      body: isPractice(activity)
-        ? `That went well. Do it again tomorrow and it starts to stick.`
-        : reps < MIN_REPS_TO_ADVANCE && !clearsOnEffort(level.number)
-          ? `${session.successfulRepetitions} of ${reps} reps went well. A session needs at least ${MIN_REPS_TO_ADVANCE} reps to open the next level, so count a few more next time.`
-          : `${session.successfulRepetitions} of ${reps} reps went well. Keep {her} calm through a whole session and the next level opens.`,
-      suggest: 'stay',
-    };
-  }
-  if (rate >= 0.5) {
-    return {
-      key: 'coming-along',
-      title: 'Coming along',
-      body: `${pct}% success. Keep this level and shorten the sessions. Stop while {dog} is still getting it right.`,
-      suggest: 'stay',
-    };
-  }
   return {
-    key: 'make-it-easier',
-    title: 'Make it easier',
-    body: 'Under half the reps landed. Drop back a level or cut the distance so {dog} can rebuild some wins.',
-    suggest: 'down',
+    key: 'nice-progress',
+    title: `${activity.title} is finished`,
+    body: 'Every level done.',
   };
 }
 
@@ -350,7 +201,11 @@ export function weekSummary(offset = 0) {
     return t >= from && t < to;
   });
 
-  const calm = sessions.filter((s) => (s.arousalLevel || 4) <= 2).length;
+  // A round no longer asks how excited the dog was; only stopping early
+  // records it. The calm rate is over the sessions that said, so a week of
+  // rounds with no reading is no rate rather than 0%.
+  const rated = sessions.filter((s) => s.arousalLevel);
+  const calm = rated.filter((s) => s.arousalLevel <= 2).length;
   const recoveries = sessions
     .map((s) => s.recoverySeconds)
     .filter((n) => typeof n === 'number');
@@ -372,7 +227,7 @@ export function weekSummary(offset = 0) {
     sessions,
     incidents,
     count: sessions.length,
-    calmRate: sessions.length ? calm / sessions.length : null,
+    calmRate: rated.length ? calm / rated.length : null,
     avgLevel: levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : null,
     successRate: successRate(sessions),
     jumps: sessions.filter((s) => (s.behaviorsObserved || []).includes('jumped')).length,
@@ -436,7 +291,7 @@ export function headlineInsight() {
   // the thing that flatters them, on a screen they hand to their trainer.
   //
   // Nipping is checked before the success rate, not after. This app already
-  // treats nipping as the marker of a dog over threshold — `recommendation()`
+  // treats nipping as the marker of a dog over threshold — `roundResult()`
   // drops everything else and says take the pressure off — so a week that
   // opened "success rate is up 10 points" while she nipped for the first time
   // would be cheerier than the app's own advice about the same sessions.
