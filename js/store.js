@@ -170,6 +170,15 @@ function migrate(next) {
     const have = new Set(next.commands.map((c) => c && c.id));
     const missing = DEFAULT_COMMANDS.filter((c) => !have.has(c.id));
     if (missing.length) next.commands = [...next.commands, ...missing.map((c) => ({ ...c }))];
+    // The description beside each word is the pack's, never the household's:
+    // only the word itself can be edited. Stored copies were frozen at
+    // install, so a description rewritten to be understood — "End position"
+    // and "Mark the moment it is right" told a newcomer nothing — never
+    // reached anybody who already had the app.
+    const described = new Map(DEFAULT_COMMANDS.map((c) => [c.id, c.situation]));
+    next.commands = next.commands.map((c) =>
+      c && described.has(c.id) ? { ...c, situation: described.get(c.id) } : c
+    );
   }
   return next;
 }
