@@ -777,11 +777,22 @@ export const activityById = (id) => ACTIVITIES.find((a) => a.id === id);
 export const goalById = (id) => GOALS.find((g) => g.id === id);
 export const programById = (id) => PROGRAMS.find((p) => p.id === id);
 
-/** Compose the step list for one level, applying that level's overrides. */
-export function stepsForLevel(activity, level) {
+/**
+ * Compose the step list for one level, applying that level's overrides.
+ *
+ * `roundsDone` is how many rounds of this level are already logged, and it
+ * matters to exactly one kind of step: one carrying `alternate`, which is
+ * what the step says on every second round. Stay level two asks for a sit one
+ * time and a down the next, and the only way to put that in a single sentence
+ * was "lie down — a sit instead next time", which is two orders on one
+ * screen. Everything that reads steps outside a round (the activity page)
+ * leaves it out and gets the first round's.
+ */
+export function stepsForLevel(activity, level, roundsDone = 0) {
   const steps = activity.steps.map((step, i) => {
     const override = level.overrides && level.overrides[i];
-    return { position: i + 1, ...step, ...(override || {}) };
+    const { alternate, ...merged } = { position: i + 1, ...step, ...(override || {}) };
+    return alternate && roundsDone % 2 === 1 ? { ...merged, ...alternate } : merged;
   });
   const end = level.endAfterStep || steps.length;
   return steps.slice(0, end);

@@ -25,7 +25,7 @@ import {
   levelOf,
   TRAINER,
 } from '../content.js';
-import { addSession, getDog, isStorageOk, resolveCue, setLevel } from '../store.js';
+import { addSession, getDog, isStorageOk, resolveCue, sessionsFor, setLevel } from '../store.js';
 import { currentLevel, roundResult } from '../metrics.js';
 import { programProgress, programGain } from '../program.js';
 import { levelPips } from '../programui.js';
@@ -55,6 +55,11 @@ function begin(activity, level, phase = 'step') {
     // Set when the round is stopped from "too excited". It is the only thing
     // recorded about a round besides the answer.
     endedEarly: false,
+    // How many rounds of this level were already logged when this one began.
+    // Fixed here rather than read from the log on each render: saving the
+    // round adds one, and a step that alternates would flip under the done
+    // screen. See `alternate` in stepsForLevel.
+    roundsBefore: sessionsFor(activity.id).filter((s) => s.levelNumber === level.number).length,
     saved: null,
     result: null,
     gain: null,
@@ -200,7 +205,7 @@ function syncTimer(steps) {
 function advance() {
   if (!session || session.phase !== 'step') return;
   const activity = activityBySlug(session.slug);
-  const steps = stepsForLevel(activity, levelOf(activity, session.levelNumber));
+  const steps = stepsForLevel(activity, levelOf(activity, session.levelNumber), session.roundsBefore);
   if (session.stepIndex < steps.length - 1) session.stepIndex += 1;
   else session.phase = 'ask';
   refresh('forward');
@@ -376,7 +381,7 @@ function readyScreen(activity, level) {
 }
 
 function stepScreen(activity, level) {
-  const steps = stepsForLevel(activity, level);
+  const steps = stepsForLevel(activity, level, session.roundsBefore);
   const step = steps[session.stepIndex];
   const img = step.image ? IMAGES[step.image] : null;
   const isLast = session.stepIndex === steps.length - 1;
@@ -407,6 +412,12 @@ function stepScreen(activity, level) {
               </figure>`
             : ''}
 
+        ${/* Which exercise this is, on every step. Without it nothing here
+              said: "Ask Lucy to lie down" is a Stay step, a Crawl step and a
+              Settle step, and somebody landing on it from a link, a reload or
+              a glance back at the phone had only the instruction to guess
+              from. The same line the question screen already carries. */ ''}
+        <p class="step-count">${activity.title} · Level ${level.number}</p>
         <h1 class="step-instruction">${step.instruction}</h1>
 
         ${step.cue
@@ -649,7 +660,7 @@ function preloadUpcoming(steps) {
 function wire(root) {
   const activity = activityBySlug(session.slug);
   const level = levelOf(activity, session.levelNumber);
-  const steps = stepsForLevel(activity, level);
+  const steps = stepsForLevel(activity, level, session.roundsBefore);
 
   const on = (selector, event, handler) =>
     root.querySelectorAll(selector).forEach((el) => el.addEventListener(event, handler));
